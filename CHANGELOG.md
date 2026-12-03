@@ -4,6 +4,10 @@ All notable changes to DuoKit are recorded here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- **Demo posture log.** Launching the demo with `-duoLog YES` writes every posture, hinge and size change to `Documents/duo-log.txt`, so a fold on the iPhone Duo simulator can be checked from outside it.
+
 ## [0.2.0] - 2026-12-03
 
 You now decide what each display shows and how panes are arranged in every posture, and you can see all of it in Xcode's preview canvas.

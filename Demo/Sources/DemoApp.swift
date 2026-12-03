@@ -45,6 +45,7 @@ struct DemoRoot: View {
             .preferredColorScheme(.dark)
         } else {
             DemoShell(posture: $posture, showsOverlay: $showsOverlay)
+                .modifier(PostureLog())
                 .duoDebugOverlay(showsOverlay)
                 .duoReady()
                 .duoSimulate(posture.simulation)
