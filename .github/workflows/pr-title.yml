@@ -1,0 +1,26 @@
+name: Pull request title
+
+# Pull requests are squash merged, so the title becomes the commit on main.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Pull request title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conventional commit title, no em dashes
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! printf '%s' "$TITLE" | grep -Eq '^(feat|fix|docs|test|refactor|perf|chore|ci|build|revert)(\([a-z0-9-]+\))?!?: .+'; then
+            echo "::error::Title must be a conventional commit, for example 'fix(grid): keep the crease in a gutter'. See CONTRIBUTING.md."
+            exit 1
+          fi
+          if printf '%s' "$TITLE" | grep -q '—'; then
+            echo "::error::No em dashes in the title. Use a comma, a period, or a colon."
+            exit 1
+          fi
