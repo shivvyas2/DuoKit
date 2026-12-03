@@ -27,6 +27,8 @@ Rebuilding with the iOS 27.1 SDK gets an app out of the letterbox on iPhone Duo'
 - **One line to start.** `.duoReady()` at the root publishes the posture to every component and turns system tab views into a sidebar on the inner display.
 - **Tab bars that move.** `DuoTabShell` keeps your bar's look and puts it where the Duo expects it: along the bottom, as a rail on the edge where the system stands its bars, or as a sidebar that fills the left page when held like a book.
 - **Grids that reflow.** `DuoGrid` goes from one or two columns folded to an even count open, and each side of the crease gets its own columns, so no card is ever cut by the fold.
+- **Your content per display.** `DuoScreen` shows one view on the outer display and another on the inner. `.duoContent(in:)`, `.duoVisible(in:)` and `posture.pick(outer:inner:)` do the same for a single view or value.
+- **Panes you arrange.** `DuoPanes` takes an arrangement for every posture: one pane alone on the outer display, side by side when open, the left and right pages of a book, above and below the crease in a tent. You choose which pane goes where.
 - **Pairs that split.** `DuoSplit` is Apple's `ArrangementView` on 27.1, and side by side or stacked before it.
 - **Out of the fold.** `.avoidsFold()` nudges a control just clear of the crease. `DuoTentLayout` puts content above it and controls below.
 - **Bars that stand up.** `DuoBar` and `.duoBarInset` lay icon buttons in a row, or a column on the system's bar edge.
@@ -80,6 +82,8 @@ WindowGroup {
 | List and detail | `DuoSplit` | `ArrangementView` split on 27.1. Side by side open, stacked folded, before. |
 | Buttons near the middle | `.avoidsFold()` | Nudged just clear of the crease when partially folded. |
 | Media and controls | `DuoTentLayout` | Content above the crease, controls below, in tent. |
+| Two panes, arranged your way | `DuoPanes` | An arrangement per posture: alone, stacked, side by side, or one on each side of the crease. |
+| A different screen per display | `DuoScreen`, `.duoContent(in:)` | One view on the outer display, another on the inner, with book and tent overrides. |
 
 **3. Check your work.**
 

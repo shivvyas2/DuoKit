@@ -54,7 +54,7 @@ public struct DuoSimulation: Equatable, Sendable {
 extension EnvironmentValues {
     @Entry public var duoLayout = DuoLayout()
     @Entry var duoSimulation: DuoSimulation? = nil
-    /// The simulated crease in global coordinates, set by `.duoReady()`.
+    /// The simulated crease in the coordinates of the `.duoReady()` view.
     @Entry var duoSimulatedFold: CGRect? = nil
     /// Where DuoKit expects vertical bars when the system does not say:
     /// the trailing edge on the outer display and in inner landscape.
@@ -76,9 +76,12 @@ extension UserInterfaceSizeClass? {
 /// Reads iOS 27.1 reserved regions, or the simulated crease, in a view's own
 /// coordinate space.
 enum DuoProbe {
+    /// The coordinate space of the `.duoReady()` view.
+    static var space: NamedCoordinateSpace { .named("dev.duokit.ready") }
+
     static func fold(in proxy: GeometryProxy, simulated: CGRect?) -> CGRect? {
         if let simulated {
-            let origin = proxy.frame(in: .global).origin
+            let origin = proxy.frame(in: space).origin
             return simulated.offsetBy(dx: -origin.x, dy: -origin.y)
         }
         if #available(iOS 27.1, *) {

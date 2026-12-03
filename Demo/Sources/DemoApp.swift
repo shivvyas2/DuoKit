@@ -42,13 +42,14 @@ struct DemoRoot: View {
 }
 
 enum DemoTab: String, CaseIterable, Hashable {
-    case today, inbox, player, lab
+    case today, inbox, player, panes, lab
 
     var title: String {
         switch self {
         case .today: "Today"
         case .inbox: "Inbox"
         case .player: "Player"
+        case .panes: "Panes"
         case .lab: "Lab"
         }
     }
@@ -58,6 +59,7 @@ enum DemoTab: String, CaseIterable, Hashable {
         case .today: "heart.text.square.fill"
         case .inbox: "tray.fill"
         case .player: "play.circle.fill"
+        case .panes: "rectangle.split.2x1.fill"
         case .lab: "slider.horizontal.3"
         }
     }
@@ -74,6 +76,7 @@ struct DemoShell: View {
             case .today: TodayView()
             case .inbox: InboxView()
             case .player: PlayerView()
+            case .panes: PanesView()
             case .lab: LabView(posture: $posture, showsOverlay: $showsOverlay)
             }
         } item: { tab, context in

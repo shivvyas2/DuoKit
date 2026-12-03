@@ -144,3 +144,105 @@ import Testing
         #expect(DuoTabPlacement.resolve(horizontalRegular: false, verticalEdge: nil) == .bottomBar)
     }
 }
+
+@Suite struct PaneTests {
+    private let open = CGSize(width: 700, height: 1000)
+
+    @Test func singlePaneArrangementsHaveNoSplit() {
+        #expect(DuoPaneMetrics.split(in: open, arrangement: .primaryOnly) == nil)
+        #expect(DuoPaneMetrics.split(in: open, arrangement: .secondaryOnly) == nil)
+    }
+
+    @Test func sideBySideGivesThePrimaryItsFraction() {
+        let split = DuoPaneMetrics.split(in: open, arrangement: .sideBySide(primaryFraction: 0.4))
+        #expect(split == DuoPaneSplit(axis: .horizontal, first: 280, gap: 0, second: 420))
+    }
+
+    @Test func stackedSplitsTheHeight() {
+        let split = DuoPaneMetrics.split(in: open, arrangement: .stacked(primaryFraction: 0.6))
+        #expect(split == DuoPaneSplit(axis: .vertical, first: 600, gap: 0, second: 400))
+    }
+
+    @Test func primaryLastMovesThePrimaryToTheTrailingSide() {
+        let split = DuoPaneMetrics.split(in: open, arrangement: .sideBySide(primaryFraction: 0.4), primaryPlacement: .last)
+        #expect(split == DuoPaneSplit(axis: .horizontal, first: 420, gap: 0, second: 280))
+    }
+
+    @Test func spacingComesOutOfBothPanes() {
+        let split = DuoPaneMetrics.split(in: open, arrangement: .sideBySide(), spacing: 20)
+        #expect(split == DuoPaneSplit(axis: .horizontal, first: 340, gap: 20, second: 340))
+    }
+
+    @Test func fractionsAreClampedSoNeitherPaneVanishes() {
+        let split = DuoPaneMetrics.split(in: open, arrangement: .sideBySide(primaryFraction: 0))
+        #expect(split?.first == 70)
+        let wide = DuoPaneMetrics.split(in: open, arrangement: .sideBySide(primaryFraction: 2))
+        #expect(wide?.second == 70)
+    }
+
+    @Test func aroundAVerticalCreaseEachPageGetsAPane() {
+        let fold = CGRect(x: 338, y: 0, width: 24, height: 1000)
+        let split = DuoPaneMetrics.split(in: open, arrangement: .aroundFold, fold: fold)
+        #expect(split == DuoPaneSplit(axis: .horizontal, first: 338, gap: 24, second: 338))
+    }
+
+    @Test func aroundAHorizontalCreaseThePanesGoAboveAndBelow() {
+        let fold = CGRect(x: 0, y: 488, width: 700, height: 24)
+        let split = DuoPaneMetrics.split(in: open, arrangement: .aroundFold, fold: fold)
+        #expect(split == DuoPaneSplit(axis: .vertical, first: 488, gap: 24, second: 488))
+    }
+
+    @Test func spacingWiderThanTheCreaseWidensTheGapEvenly() {
+        let fold = CGRect(x: 338, y: 0, width: 24, height: 1000)
+        let split = DuoPaneMetrics.split(in: open, arrangement: .aroundFold, fold: fold, spacing: 40)
+        #expect(split == DuoPaneSplit(axis: .horizontal, first: 330, gap: 40, second: 330))
+    }
+
+    @Test func aroundFoldWithoutACreaseSplitsTheLongerSideEvenly() {
+        #expect(DuoPaneMetrics.split(in: open, arrangement: .aroundFold)?.axis == .vertical)
+        let landscape = CGSize(width: 1000, height: 700)
+        #expect(DuoPaneMetrics.split(in: landscape, arrangement: .aroundFold) == DuoPaneSplit(axis: .horizontal, first: 500, gap: 0, second: 500))
+    }
+
+    @Test func aCreaseOutsideTheContainerIsIgnored() {
+        let fold = CGRect(x: 900, y: 0, width: 24, height: 1000)
+        #expect(DuoPaneMetrics.split(in: open, arrangement: .aroundFold, fold: fold)?.gap == 0)
+    }
+
+    @Test func aCreaseTooCloseToAnEdgeIsIgnored() {
+        let fold = CGRect(x: 10, y: 0, width: 24, height: 1000)
+        #expect(DuoPaneMetrics.split(in: open, arrangement: .aroundFold, fold: fold)?.gap == 0)
+    }
+
+    @Test func styleAnswersPerPosture() {
+        var style = DuoPaneStyle.automatic
+        style.compact = .primaryOnly
+        #expect(style.arrangement(for: .compact) == .primaryOnly)
+        #expect(style.arrangement(for: .expanded) == .sideBySide())
+        #expect(style.arrangement(for: .book) == .aroundFold)
+        #expect(style.arrangement(for: .tent) == .aroundFold)
+    }
+}
+
+@Suite struct PickTests {
+    @Test func picksByDisplay() {
+        #expect(DuoPosture.compact.pick(outer: 1, inner: 3) == 1)
+        #expect(DuoPosture.expanded.pick(outer: 1, inner: 3) == 3)
+    }
+
+    @Test func partiallyFoldedFallsBackToInner() {
+        #expect(DuoPosture.book.pick(outer: 1, inner: 3) == 3)
+        #expect(DuoPosture.tent.pick(outer: 1, inner: 3) == 3)
+    }
+
+    @Test func bookAndTentOverrideInner() {
+        #expect(DuoPosture.book.pick(outer: 1, inner: 3, book: 2) == 2)
+        #expect(DuoPosture.tent.pick(outer: 1, inner: 3, tent: 4) == 4)
+    }
+
+    @Test func postureSetsCoverTheDisplays() {
+        #expect(Set<DuoPosture>.outer == [.compact])
+        #expect(Set<DuoPosture>.inner == [.expanded, .book, .tent])
+        #expect(Set<DuoPosture>.partiallyFolded == [.book, .tent])
+    }
+}

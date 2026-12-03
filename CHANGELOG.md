@@ -6,8 +6,17 @@ All notable changes to DuoKit are recorded here. The format follows [Keep a Chan
 
 ### Added
 
+- **`DuoPanes`.** Two panes with an arrangement for every posture: `.primaryOnly`, `.secondaryOnly`, `.stacked`, `.sideBySide` or `.aroundFold`, which gives each pane a side of the crease whichever way it runs. `primaryPlacement` chooses the leading or trailing page. Presets `.automatic`, `.sidebar` and `.contentAndControls`. Each pane reads `duoPane` to learn its role and whether it is alone.
+- **`DuoScreen`, `.duoContent(in:)` and `.duoVisible(in:)`.** A different view on the outer and inner displays, with overrides for any set of postures.
+- **`posture.pick(outer:inner:book:tent:)`.** One value per display, for spacing, column counts and the like.
+- **`.onDuoPostureChange`.** A hook for side effects when the Duo is opened, closed or folded.
+- **Posture sets.** `.outer`, `.inner` and `.partiallyFolded`.
 - **Implementation guide.** `docs/implementation-guide.md` walks an existing SwiftUI app through adopting DuoKit in six steps, with a recipe for each component, a launch-argument switch for every posture, and a verification checklist.
 - **Prompt for AI coding agents.** `docs/ai-prompt.md` is a self-contained prompt that has an agent add DuoKit to an existing app, convert the screens that need it, and report what it verified.
+
+### Fixed
+
+- The simulated crease is now placed in the `.duoReady()` view's own coordinates, so it is correct inside a scaled or offset container.
 
 ## [0.1.0] - 2026-10-26
 

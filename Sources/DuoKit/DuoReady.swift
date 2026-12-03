@@ -24,7 +24,7 @@ struct DuoReadyModifier: ViewModifier {
     @State private var hinge: DuoHingeStatus?
     @State private var hingeAngle: Double?
     @State private var fold: CGRect?
-    @State private var window: CGRect = .zero
+    @State private var size: CGSize = .zero
 
     func body(content: Content) -> some View {
         content
@@ -34,7 +34,8 @@ struct DuoReadyModifier: ViewModifier {
             .modifier(SidebarPlacement(enabled: sidebar && layout.posture.isOpen))
             .modifier(HingeObserver(hinge: $hinge, angle: $hingeAngle))
             .onGeometryChange(for: CGRect?.self) { DuoProbe.fold(in: $0, simulated: nil) } action: { fold = $0 }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { window = $0 }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+            .coordinateSpace(DuoProbe.space)
     }
 
     private var layout: DuoLayout {
@@ -49,15 +50,17 @@ struct DuoReadyModifier: ViewModifier {
         )
     }
 
+    /// In this view's own coordinates, so it holds inside a scaled or offset
+    /// container such as a preview gallery.
     private var simulatedFold: CGRect? {
-        simulation?.fold(in: window.size)?.offsetBy(dx: window.minX, dy: window.minY)
+        simulation?.fold(in: size)
     }
 
     /// HIG: on the outer display, and on the inner display in landscape,
     /// bars stand on the right edge.
     private var inferredBarEdge: DuoEdge? {
         guard layout.isFoldable else { return nil }
-        if !layout.posture.isOpen || window.width > window.height { return .trailing }
+        if !layout.posture.isOpen || size.width > size.height { return .trailing }
         return nil
     }
 }
