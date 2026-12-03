@@ -39,6 +39,20 @@ Write the failing test first when you can. For anything visual, run the demo wit
 - Fill in the template: what changed, why, and how you verified it.
 - Add a line to `CHANGELOG.md` under Unreleased.
 
+## How a pull request gets merged
+
+1. Fork the repo, branch from `main`, and open a pull request against `main`.
+2. CI runs four checks: the core tests with `duo-lint`, the iOS build, a secret scan, and the pull request title. All four must pass. A first-time contributor's run starts after the maintainer approves it.
+3. The maintainer reviews. Conversations must be resolved before merging.
+4. Pull requests are squash merged, so the pull request title becomes the one commit on `main`. Write it as a conventional commit.
+5. The branch is deleted after the merge.
+
+`main` is protected: no direct pushes, no force pushes, and nothing merges with a failing check.
+
+## Releases
+
+Versions follow semantic versioning. The maintainer moves the Unreleased notes in `CHANGELOG.md` under a new version and pushes a `v*` tag. The release workflow runs the tests and publishes the GitHub Release from those notes. Swift Package Manager picks the new version up from the tag.
+
 ## Code of conduct
 
 Be kind and be direct. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
