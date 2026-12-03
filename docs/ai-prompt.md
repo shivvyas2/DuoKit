@@ -21,7 +21,7 @@ Work in this order, on a new branch.
 
 1. Look before you change anything. Find how the project declares dependencies (Xcode project, Package.swift, XcodeGen project.yml or Tuist), where the root scene is, and which screens use a custom tab bar, a column of cards, a media view with controls, a list with a detail, or a custom row of icon buttons. Read these screens fully.
 
-2. Add the package, version 0.1.0 or later, product `DuoKit`, to the app target only, in whichever way the project already uses. If the project file is generated, edit the source of truth and regenerate. Do not hand-edit a generated .xcodeproj.
+2. Add the package, version 0.2.0 or later, product `DuoKit`, to the app target only, in whichever way the project already uses. If the project file is generated, edit the source of truth and regenerate. Do not hand-edit a generated .xcodeproj.
 
 3. Switch it on. Add `.duoReady()` to the root view of every scene. If the app uses the system `TabView` and the tabs should stay a bar on the inner display, use `.duoReady(sidebar: false)`.
 
