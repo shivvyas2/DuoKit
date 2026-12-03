@@ -163,7 +163,7 @@ It exits 1 on errors, so it can gate CI, and Xcode shows its output inline when 
 cd Demo && xcodegen generate && open DuoKitDemo.xcodeproj
 ```
 
-A health dashboard, a mail split view, a tent-mode player, and a posture lab. Run it on the iPhone Duo simulator and fold it from Device Hub, or on any iPhone or iPad simulator with the Lab tab's posture picker. Launch arguments `-duoSimulate book -duoTab today -duoOverlay YES` start it in a given state.
+A health dashboard, a mail split view, a tent-mode player, and a posture lab. Run it on the iPhone Duo simulator and fold it from Device Hub, or on any iPhone or iPad simulator with the Lab tab's posture picker. Launch arguments `-duoSimulate book -duoTab today -duoOverlay YES` start it in a given state. `-duoGallery YES` shows every posture at once, and `-duoLog YES` records each posture and hinge change to `Documents/duo-log.txt`.
 
 ## Project layout
 
