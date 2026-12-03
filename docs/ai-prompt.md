@@ -80,6 +80,8 @@ RootView()
 | A hand-built tab bar | `DuoTabShell(selection:tabs:content:item:)` | Bottom bar on a phone, rail when bars stand vertically, sidebar when open |
 | A hand-built row of icon buttons | `DuoBar(spacing:) { ... }` placed with `.duoBarInset { ... }` | A row normally, a column on the system's bar edge |
 | A button, card or alert that can sit mid-screen | `.avoidsFold()` | Moves just clear of the crease when half folded. Never use on scrolling content |
+| Two areas that should be arranged differently per posture | `DuoPanes(style) { primary } secondary: { secondary }` | `DuoPaneStyle` has one arrangement per posture (`compact`, `expanded`, `book`, `tent`): `.primaryOnly`, `.secondaryOnly`, `.stacked(primaryFraction:)`, `.sideBySide(primaryFraction:)`, `.aroundFold`. `primaryPlacement` is `.first` (left page or top) or `.last`. Presets: `.automatic`, `.sidebar`, `.contentAndControls`. Panes read `@Environment(\.duoPane)` for `role` and `isAlone` |
+| A screen that should be a different view on each display | `DuoScreen { outer } inner: { inner }`, then `.duoContent(in: [.tent]) { ... }` for one posture | State inside each view is lost when the display changes, so keep it in a model above. `.duoVisible(in: .inner)` keeps one view, `duo.posture.pick(outer:inner:book:tent:)` picks one value |
 | A custom layout none of these fit | `@Environment(\.duoLayout) private var duo` | Branch on `duo.posture.isOpen`. `duo.posture` is `.compact`, `.expanded`, `.book` or `.tent` |
 
 Custom tab bar, in full:

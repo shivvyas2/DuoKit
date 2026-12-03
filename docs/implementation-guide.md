@@ -146,7 +146,9 @@ Find your case in the table, then paste the matching recipe. Most apps need two 
 | A hand-built tab bar | 4.4 `DuoTabShell` |
 | A hand-built row of icon buttons | 4.5 `DuoBar` |
 | A button, card or alert that can sit in the middle of the screen | 4.6 `.avoidsFold()` |
-| A layout of your own that none of these fit | 4.7 Read the posture |
+| Two areas you want to arrange differently in each posture | 4.7 `DuoPanes` |
+| A screen that should be a different view on each display | 4.8 `DuoScreen` |
+| A layout of your own that none of these fit | 4.9 Read the posture |
 
 ### 4.1 Card grid
 
@@ -273,7 +275,105 @@ Button("Start session") { start() }
     .avoidsFold()
 ```
 
-### 4.7 A layout of your own
+### 4.7 Two panes, arranged per posture
+
+`DuoPanes` is the general form of 4.2 and 4.3. You give it two views and say how they share the screen in each posture. It handles the crease.
+
+```swift
+DuoPanes(.sidebar) {
+    ChapterList()
+} secondary: {
+    Reader()
+}
+```
+
+There are three presets.
+
+| Preset | Outer display | Open | Book | Tent |
+| --- | --- | --- | --- | --- |
+| `.automatic` | Stacked | Side by side | Left and right pages | Above and below the crease |
+| `.sidebar` | Primary pane alone | Side by side, primary narrow | Left and right pages | Above and below the crease |
+| `.contentAndControls` | Stacked, primary larger | Side by side, primary larger | Left and right pages | Above and below the crease |
+
+Every posture can be changed. The arrangements are `.primaryOnly`, `.secondaryOnly`, `.stacked(primaryFraction:)`, `.sideBySide(primaryFraction:)` and `.aroundFold`. `primaryPlacement` chooses the side: `.first` is the left page or the top, `.last` is the right page or the bottom.
+
+```swift
+struct ReaderScreen: View {
+    @State private var chapter: Int?
+
+    private var style: DuoPaneStyle {
+        var style = DuoPaneStyle.sidebar
+        // Outer display: the list until a chapter is picked, then the reader.
+        style.compact = chapter == nil ? .primaryOnly : .secondaryOnly
+        // Open: the list takes 30 percent.
+        style.expanded = .sideBySide(primaryFraction: 0.3)
+        // Book: the reader on the left page, the list on the right.
+        style.primaryPlacement = .last
+        return style
+    }
+
+    var body: some View {
+        DuoPanes(style) {
+            ChapterList(selection: $chapter)
+        } secondary: {
+            Reader(chapter: chapter)
+        }
+    }
+}
+```
+
+A pane can ask where it is. `isAlone` is true when the other pane is off screen, which is when a Back button is needed.
+
+```swift
+struct Reader: View {
+    var chapter: Int?
+    @Environment(\.duoPane) private var pane
+
+    var body: some View {
+        Text("Chapter \(chapter ?? 1)")
+            .toolbar {
+                if pane?.isAlone == true {
+                    Button("Chapters") { }
+                }
+            }
+    }
+}
+```
+
+A pane that an arrangement hides is removed from the screen, so keep what must survive, such as a selection, in state above the panes as `ReaderScreen` does.
+
+### 4.8 A different view on each display
+
+Use `DuoScreen` when the outer and inner displays should show different views, not the same view rearranged. Add `.duoContent(in:)` to override a single posture.
+
+```swift
+DuoScreen {
+    CompactDashboard()          // outer display
+} inner: {
+    WideDashboard()             // open, book and tent
+}
+.duoContent(in: [.tent]) {
+    GlanceDashboard()           // tent only
+}
+```
+
+For one view or one value, there are smaller tools:
+
+```swift
+ChartLegend()
+    .duoVisible(in: .inner)                           // only on the inner display
+
+let padding = duo.posture.pick(outer: 16, inner: 32)  // a value per display
+
+PlayerView()
+    .onDuoPostureChange { old, new in                 // a side effect
+        if new == .compact { pausePreview() }
+    }
+```
+
+The posture sets are `.outer`, `.inner` and `.partiallyFolded`, or any set you write, such as `[.book, .tent]`. The two views in a `DuoScreen` are separate, so state inside one is lost when the Duo is opened or closed. Keep it in a model above.
+
+### 4.9 A layout of your own
 
 Read the posture from the environment and branch on it. Prefer `isOpen` to naming a posture, so the layout also works flat.
 
@@ -362,6 +462,14 @@ It does not adapt UIKit views. It does not change system containers such as `Nav
 | `.duoGridSpan(_:)` | Modifier | `.full` makes a grid item take the whole row |
 | `DuoTentLayout` | View | Content above the crease, controls below |
 | `DuoSplit` | View | Two related views, side by side or stacked |
+| `DuoPanes` | View | Two panes with an arrangement per posture |
+| `DuoPaneStyle` | Value | The arrangement for each posture, the primary pane's side, and spacing |
+| `\.duoPane` | Environment | A pane's role and whether it is alone |
+| `DuoScreen` | View | One view on the outer display, another on the inner |
+| `.duoContent(in:)` | Modifier | Replaces a view in the given postures |
+| `.duoVisible(in:)` | Modifier | Keeps a view only in the given postures |
+| `posture.pick(outer:inner:book:tent:)` | Method | One value per display |
+| `.onDuoPostureChange(_:)` | Modifier | Runs a side effect when the posture changes |
 | `DuoTabShell` | View | Custom tab bar as bottom bar, rail or sidebar |
 | `DuoTabLabel` | View | Standard tab item for `DuoTabShell` |
 | `\.duoTabPlacement` | Environment | Where the enclosing shell put its bar |
