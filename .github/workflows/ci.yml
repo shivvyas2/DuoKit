@@ -17,7 +17,7 @@ jobs:
     name: Core tests and duo-lint
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Swift and Xcode versions
         run: swift --version && xcodebuild -version
       - name: Package tests
@@ -30,7 +30,7 @@ jobs:
     # GitHub's image with Xcode 27, which has the iPhone Duo SDK.
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # The components use the iPhone Duo APIs, which need the iOS 27.1 SDK.
       - name: Select Xcode 27.1 or newer
         run: |
@@ -54,7 +54,7 @@ jobs:
     name: Secret scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # The CLI over the whole history, rather than the action, which scans
