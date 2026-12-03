@@ -66,9 +66,11 @@ RootView()
 
 5. Convert the screens that need it, using the table in the next section. Convert a screen only when it matches a row. Leave system containers (`NavigationStack`, `List`, `Form`, `TabView`) alone, because they already adapt.
 
-6. Fix what the linter reports. If you can run shell commands, clone DuoKit to a temporary folder and run `swift run duo-lint /path/to/this/app` from inside the clone. Otherwise search the app's source for the patterns in the linter table below.
+6. Fix what the linter reports. If the project is a Swift package, run `swift package duo-lint` after adding DuoKit. Otherwise, if you can run shell commands, clone DuoKit to a temporary folder and run `swift run duo-lint /path/to/this/app` from inside the clone. If you cannot run commands, search the app's source for the patterns in the linter table below.
 
-7. Build the app for an iOS simulator and fix every error you introduced.
+7. Add a preview to each screen you converted, so the developer can see every posture in Xcode: `#Preview("Every posture") { DuoPreviewGallery { TheScreen() } }`. The gallery needs no `.duoReady()` in the preview. Give the screen whatever sample data its existing previews use.
+
+8. Build the app for an iOS simulator and fix every error you introduced.
 
 ## Which component to use
 

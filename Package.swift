@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "DuoKit", targets: ["DuoKit"]),
         .executable(name: "duo-lint", targets: ["duo-lint"]),
+        .plugin(name: "DuoLint", targets: ["DuoLintCommand"]),
     ],
     targets: [
         // Pure layout decisions: posture, grid columns, fold displacement,
@@ -16,6 +17,15 @@ let package = Package(
         .target(name: "DuoKit", dependencies: ["DuoKitCore"]),
         .target(name: "DuoLintCore"),
         .executableTarget(name: "duo-lint", dependencies: ["DuoLintCore"]),
+        // `swift package duo-lint`, and DuoLint in Xcode's project menu.
+        .plugin(
+            name: "DuoLintCommand",
+            capability: .command(intent: .custom(
+                verb: "duo-lint",
+                description: "Report what will not lay out well on iPhone Duo."
+            )),
+            dependencies: ["duo-lint"]
+        ),
         .testTarget(name: "DuoKitCoreTests", dependencies: ["DuoKitCore"]),
         .testTarget(name: "DuoLintCoreTests", dependencies: ["DuoLintCore"]),
     ]

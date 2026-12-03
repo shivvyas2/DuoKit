@@ -78,3 +78,19 @@ private struct PaneCard: View {
         .padding(8)
     }
 }
+
+#Preview("Every posture") {
+    DuoPreviewGallery {
+        PanesView()
+    }
+}
+
+@available(iOS 18.0, *)
+#Preview("Book", traits: .duo(.book, overlay: true)) {
+    PanesView()
+}
+
+@available(iOS 18.0, *)
+#Preview("Closed", traits: .duo(.closed)) {
+    PanesView()
+}
