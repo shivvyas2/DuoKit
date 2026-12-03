@@ -7,6 +7,7 @@ All notable changes to DuoKit are recorded here. The format follows [Keep a Chan
 ### Added
 
 - **Implementation guide.** `docs/implementation-guide.md` walks an existing SwiftUI app through adopting DuoKit in six steps, with a recipe for each component, a launch-argument switch for every posture, and a verification checklist.
+- **Prompt for AI coding agents.** `docs/ai-prompt.md` is a self-contained prompt that has an agent add DuoKit to an existing app, convert the screens that need it, and report what it verified.
 
 ## [0.1.0] - 2026-10-26
 

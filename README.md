@@ -2,7 +2,7 @@
 
 <p align="center">Make your app feel built for iPhone Duo. SwiftUI components that follow Apple's foldable guidelines, folded, open, held like a book, and propped up like a tent.</p>
 
-<p align="center"><a href="https://github.com/shivvyas2/DuoKit/releases/latest">Latest release</a> · <a href="docs/implementation-guide.md">Implementation guide</a> · <a href="docs/superpowers/specs/2026-10-26-duokit-design.md">Design note</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+<p align="center"><a href="https://github.com/shivvyas2/DuoKit/releases/latest">Latest release</a> · <a href="docs/implementation-guide.md">Implementation guide</a> · <a href="docs/ai-prompt.md">Prompt for AI agents</a> · <a href="docs/superpowers/specs/2026-10-26-duokit-design.md">Design note</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
 
 <p align="center">
   <a href="https://github.com/shivvyas2/DuoKit/actions/workflows/ci.yml"><img src="https://github.com/shivvyas2/DuoKit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -58,6 +58,8 @@ Or in Xcode: File › Add Package Dependencies, and paste the URL.
 ## Adopt it in an afternoon
 
 The short version is below. The [implementation guide](docs/implementation-guide.md) has every step with code you can paste, a test switch for each posture, and a checklist to verify the result.
+
+Using an AI coding agent? Paste the [agent prompt](docs/ai-prompt.md) into Claude Code, Cursor or Copilot and it will adopt DuoKit in your app for you.
 
 **1. One line at the root of each scene.**
 

@@ -4,6 +4,8 @@
 
 This document tells an iOS developer how to make an existing SwiftUI app lay out correctly on iPhone Duo using DuoKit. It assumes a working app and no prior knowledge of foldables. Every code block is complete and can be pasted as written. A developer who follows the six steps in order will have a Duo-ready app and a way to prove it without owning the device.
 
+To have an AI coding agent do this work, give it the [agent prompt](ai-prompt.md) instead.
+
 ## Background
 
 iPhone Duo has two displays. The outer display behaves like an ordinary iPhone. The inner display is tablet-sized, and it can be used flat, half folded with the crease running top to bottom (book), or half folded with the crease running side to side (tent).
