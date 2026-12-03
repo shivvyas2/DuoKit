@@ -46,7 +46,7 @@ For a `Package.swift` project:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/shivvyas2/DuoKit", from: "0.1.0"),
+    .package(url: "https://github.com/shivvyas2/DuoKit", from: "0.2.0"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [.product(name: "DuoKit", package: "DuoKit")]),
@@ -59,7 +59,7 @@ For an XcodeGen `project.yml`:
 packages:
   DuoKit:
     url: https://github.com/shivvyas2/DuoKit
-    from: 0.1.0
+    from: 0.2.0
 targets:
   YourApp:
     dependencies:

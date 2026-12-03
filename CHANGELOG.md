@@ -4,6 +4,10 @@ All notable changes to DuoKit are recorded here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
+You now decide what each display shows and how panes are arranged in every posture, and you can see all of it in Xcode's preview canvas.
+
 ### Added
 
 - **`DuoPanes`.** Two panes with an arrangement for every posture: `.primaryOnly`, `.secondaryOnly`, `.stacked`, `.sideBySide` or `.aroundFold`, which gives each pane a side of the crease whichever way it runs. `primaryPlacement` chooses the leading or trailing page. Presets `.automatic`, `.sidebar` and `.contentAndControls`. Each pane reads `duoPane` to learn its role and whether it is alone.
@@ -37,5 +41,6 @@ The first release: the components an app needs to feel native on iPhone Duo, and
 - **`duo-lint`.** Six rules for Swift sources and app configuration, in Xcode's warning format, exiting 1 on errors.
 - **Demo app.** A health dashboard, a mail split view, a tent-mode player, and a posture lab.
 
-[Unreleased]: https://github.com/shivvyas2/DuoKit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/shivvyas2/DuoKit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/shivvyas2/DuoKit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/shivvyas2/DuoKit/releases/tag/v0.1.0
