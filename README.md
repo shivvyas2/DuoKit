@@ -33,7 +33,8 @@ Rebuilding with the iOS 27.1 SDK gets an app out of the letterbox on iPhone Duo'
 - **Out of the fold.** `.avoidsFold()` nudges a control just clear of the crease. `DuoTentLayout` puts content above it and controls below.
 - **Bars that stand up.** `DuoBar` and `.duoBarInset` lay icon buttons in a row, or a column on the system's bar edge.
 - **See what it sees.** `.duoDebugOverlay()` draws the crease, the camera, and the safe area. `.duoSimulate(.book)` fakes any posture on any simulator or preview.
-- **duo-lint.** A command-line check for what breaks on the Duo, in Xcode's warning format.
+- **Xcode previews.** `#Preview(traits: .duo(.book))` puts a preview in any posture, and `DuoPreviewGallery` shows all four side by side at the Duo's real sizes.
+- **duo-lint.** A check for what breaks on the Duo, in Xcode's warning format. Run it with `swift package duo-lint`, or from the project's menu in Xcode.
 
 ## Requirements
 
@@ -108,7 +109,32 @@ DuoTabShell(selection: $tab, tabs: Tab.allCases) { tab in
 
 `context.placement` tells each item whether it is in the bar, the rail, or the sidebar, so it can drop its title in the rail and sit beside it in the sidebar. If your pages already pad themselves for the bar, pass `bottomBar: .overlaysContent` and read `duoTabPlacement` to pad only while the bar is at the bottom.
 
+## Previews
+
+```swift
+#Preview("Every posture") {
+    DuoPreviewGallery {
+        ReaderScreen()
+    }
+}
+
+@available(iOS 18.0, *)
+#Preview("Book", traits: .duo(.book, overlay: true)) {
+    ReaderScreen()
+}
+```
+
+The gallery draws the outer display at 466 by 678 points and the inner at 669 by 951, the sizes of the iPhone Duo simulator, and turns the inner display on its side for tent. Neither form needs `.duoReady()` in the preview.
+
 ## duo-lint
+
+In a package that depends on DuoKit:
+
+```sh
+swift package duo-lint
+```
+
+In an Xcode project that uses DuoKit: right-click the project in the navigator and choose DuoLint. From a clone of this repo, against any folder:
 
 ```sh
 swift run duo-lint path/to/YourApp

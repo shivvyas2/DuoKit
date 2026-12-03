@@ -32,12 +32,24 @@ struct DemoRoot: View {
     @State private var posture = SimulatedPosture(rawValue: UserDefaults.standard.string(forKey: "duoSimulate") ?? "") ?? .real
     @State private var showsOverlay = UserDefaults.standard.bool(forKey: "duoOverlay")
 
+    /// `-duoGallery YES` shows every posture of the Panes screen at once,
+    /// the way `DuoPreviewGallery` does in an Xcode preview.
+    private let showsGallery = UserDefaults.standard.bool(forKey: "duoGallery")
+
     var body: some View {
-        DemoShell(posture: $posture, showsOverlay: $showsOverlay)
-            .duoDebugOverlay(showsOverlay)
-            .duoReady()
-            .duoSimulate(posture.simulation)
+        if showsGallery {
+            DuoPreviewGallery {
+                PanesView().background(Palette.background)
+            }
+            .background(Color.black)
             .preferredColorScheme(.dark)
+        } else {
+            DemoShell(posture: $posture, showsOverlay: $showsOverlay)
+                .duoDebugOverlay(showsOverlay)
+                .duoReady()
+                .duoSimulate(posture.simulation)
+                .preferredColorScheme(.dark)
+        }
     }
 }
 

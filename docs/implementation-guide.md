@@ -134,6 +134,29 @@ In Xcode open Product › Scheme › Edit Scheme › Run › Arguments and add `
 
 Release builds ignore both arguments, so this code can ship.
 
+### Xcode previews
+
+The same postures are available in the preview canvas, with no launch arguments and no `.duoReady()` in the preview. `DuoPreviewGallery` shows all four at once, each in a frame the size of the display it stands for:
+
+```swift
+#Preview("Every posture") {
+    DuoPreviewGallery {
+        ReaderScreen()
+    }
+}
+```
+
+To preview one posture at full size, use the trait. It needs iOS 18 or later, so mark the preview if your deployment target is lower:
+
+```swift
+@available(iOS 18.0, *)
+#Preview("Book", traits: .duo(.book, overlay: true)) {
+    ReaderScreen()
+}
+```
+
+`DuoPreviewGallery(postures: [.closed, .book], scale: 0.75, overlay: false) { ... }` chooses the postures, the drawing scale and whether the crease is drawn. Inside a gallery frame DuoKit components follow the frame. System containers such as `TabView` still follow the canvas's real size class, so judge those with the trait on an iPad canvas or in the simulator.
+
 ## Step 4. Replace the pieces that do not adapt
 
 Find your case in the table, then paste the matching recipe. Most apps need two or three of them.
@@ -395,13 +418,15 @@ struct Dashboard: View {
 
 ## Step 5. Find what else will break
 
-DuoKit ships a command-line check that reads your source and reports what goes wrong on a foldable. Clone the DuoKit repository once, then run it against your project folder:
+DuoKit ships a check that reads your source and reports what goes wrong on a foldable. Once the package is added, there is nothing else to install.
+
+In an Xcode project, right-click the project in the navigator and choose DuoLint. In a Swift package, run:
 
 ```sh
-git clone https://github.com/shivvyas2/DuoKit
-cd DuoKit
-swift run duo-lint /path/to/YourApp
+swift package duo-lint
 ```
+
+To lint a folder without adding the package, clone DuoKit and run `swift run duo-lint /path/to/YourApp` from the clone.
 
 | Rule | Severity | What it catches | Fix |
 | --- | --- | --- | --- |
@@ -412,7 +437,7 @@ swift run duo-lint /path/to/YourApp
 | `portrait-only` | Warning | Portrait-only in Info.plist, project.yml or build settings | The inner display ignores it. Make the layout work in landscape |
 | `requires-full-screen` | Warning | `UIRequiresFullScreen` | Remove it |
 
-The output is in Xcode's warning format, so adding the command as a Run Script build phase shows each finding inline in the editor. The command exits with status 1 when it finds an error, which lets it gate a CI job.
+The output is in Xcode's warning format, with a file and line for each finding. The command exits with status 1 when it finds an error, which lets it gate a CI job.
 
 ## Step 6. Verify
 
@@ -457,6 +482,8 @@ It does not adapt UIKit views. It does not change system containers such as `Nav
 | `.duoReady(sidebar:)` | Modifier | Root switch. Required once per scene |
 | `.duoSimulate(_:)` | Modifier | Fakes `.closed`, `.open`, `.book` or `.tent`. Pass nil for the real device |
 | `.duoDebugOverlay(_:)` | Modifier | Draws safe area, crease, camera and posture |
+| `.duo(_:overlay:)` | Preview trait | Puts a `#Preview` in a posture. iOS 18 and later |
+| `DuoPreviewGallery` | View | Every posture side by side in one preview |
 | `\.duoLayout` | Environment | `posture`, `hinge`, `hingeAngle`, `isFoldable` |
 | `DuoGrid` | View | Card grid that reflows and keeps the crease in a gutter |
 | `.duoGridSpan(_:)` | Modifier | `.full` makes a grid item take the whole row |
@@ -476,4 +503,4 @@ It does not adapt UIKit views. It does not change system containers such as `Nav
 | `DuoBar` | View | Icon buttons as a row or a column |
 | `.duoBarInset(_:)` | Modifier | Pins a bar to the bottom or to the system's bar edge |
 | `.avoidsFold()` | Modifier | Moves a control clear of the crease |
-| `duo-lint` | Command | Static check for foldable problems |
+| `swift package duo-lint` | Command | Static check for foldable problems |

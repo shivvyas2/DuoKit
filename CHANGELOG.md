@@ -11,6 +11,9 @@ All notable changes to DuoKit are recorded here. The format follows [Keep a Chan
 - **`posture.pick(outer:inner:book:tent:)`.** One value per display, for spacing, column counts and the like.
 - **`.onDuoPostureChange`.** A hook for side effects when the Duo is opened, closed or folded.
 - **Posture sets.** `.outer`, `.inner` and `.partiallyFolded`.
+- **Xcode previews.** The `.duo(_:overlay:)` preview trait (iOS 18 and later) puts a `#Preview` in any posture. `DuoPreviewGallery` shows closed, open, book and tent side by side at the iPhone Duo's sizes, on any deployment target.
+- **`swift package duo-lint`.** A command plugin runs the linter from any package or Xcode project that depends on DuoKit, with nothing to clone.
+- **Documentation catalog.** `DuoKit` builds its documentation in Xcode with Product, Build Documentation.
 - **Implementation guide.** `docs/implementation-guide.md` walks an existing SwiftUI app through adopting DuoKit in six steps, with a recipe for each component, a launch-argument switch for every posture, and a verification checklist.
 - **Prompt for AI coding agents.** `docs/ai-prompt.md` is a self-contained prompt that has an agent add DuoKit to an existing app, convert the screens that need it, and report what it verified.
 
