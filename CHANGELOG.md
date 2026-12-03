@@ -4,6 +4,10 @@ All notable changes to DuoKit are recorded here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- **Implementation guide.** `docs/implementation-guide.md` walks an existing SwiftUI app through adopting DuoKit in six steps, with a recipe for each component, a launch-argument switch for every posture, and a verification checklist.
+
 ## [0.1.0] - 2026-10-26
 
 The first release: the components an app needs to feel native on iPhone Duo, and a linter for what keeps it from feeling that way.
