@@ -55,20 +55,30 @@ public enum DuoLint {
     static let fixedWidthThreshold: Double = 300
 
     public static func lintSwift(_ source: String, path: String) -> [Finding] {
+        // Comments and literals are gone from `code`, and its lines are the
+        // file's lines, so a rule can match on one line or across several.
+        let code = CodeScanner.codeOnly(source)
+        let fixedWidthLines = Set(
+            code.matches(of: #/\.frame\(\s*width:\s*(\d+(?:\.\d+)?)/#)
+                .filter { Double($0.1).map { $0 >= fixedWidthThreshold } ?? false }
+                .map { lineNumber(of: $0.range.lowerBound, in: code) }
+        )
+
         var findings: [Finding] = []
-        for (index, rawLine) in source.components(separatedBy: "\n").enumerated() {
-            let line = codeOnly(rawLine)
+        for (index, line) in code.components(separatedBy: "\n").enumerated() {
             func flag(_ rule: Rule) { findings.append(Finding(path: path, line: index + 1, rule: rule)) }
 
             if line.contains(#/UIScreen\.main(?![A-Za-z0-9_])/#) { flag(.mainScreen) }
             if line.contains("userInterfaceIdiom") { flag(.idiomLayout) }
             if line.contains(#/UIDevice\.current\.orientation(?![A-Za-z0-9_])|(?:^|[^A-Za-z0-9_])interfaceOrientation(?![A-Za-z0-9_])/#) { flag(.orientationLayout) }
-            if let match = line.firstMatch(of: #/\.frame\(\s*width:\s*(\d+(?:\.\d+)?)/#),
-               let width = Double(match.1), width >= fixedWidthThreshold {
-                flag(.fixedWidth)
-            }
+            // Reported where `.frame(` opens, even if the width is on a later line.
+            if fixedWidthLines.contains(index + 1) { flag(.fixedWidth) }
         }
         return findings
+    }
+
+    static func lineNumber(of position: String.Index, in text: String) -> Int {
+        text[..<position].utf8.count(where: { $0 == UInt8(ascii: "\n") }) + 1
     }
 
     /// Info.plist, xcodegen project.yml, or project.pbxproj build settings.
@@ -116,32 +126,5 @@ public enum DuoLint {
 
     static func isPortraitOnly(_ orientations: [String]) -> Bool {
         !orientations.isEmpty && orientations.allSatisfy { $0.contains("Portrait") }
-    }
-
-    /// The line with its comment and the insides of string and regex literals
-    /// removed, so a log message or a pattern that mentions `UIScreen.main` is
-    /// not mistaken for a use of it. Single-line literals only; good enough
-    /// for a linter.
-    static func codeOnly(_ line: String) -> String {
-        var code = ""
-        var chars = line[...]
-        while let c = chars.first {
-            if chars.hasPrefix("//") { break }
-            if chars.hasPrefix("#/"), let end = chars.dropFirst(2).range(of: "/#") {
-                chars = chars[end.upperBound...]
-                continue
-            }
-            if c == "\"" {
-                var rest = chars.dropFirst()
-                while let d = rest.first, d != "\"" {
-                    rest = rest.dropFirst(d == "\\" ? 2 : 1)
-                }
-                chars = rest.dropFirst()
-                continue
-            }
-            code.append(c)
-            chars = chars.dropFirst()
-        }
-        return code
     }
 }
