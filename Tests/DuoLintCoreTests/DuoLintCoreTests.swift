@@ -45,6 +45,77 @@ import Testing
         let findings = DuoLint.lintSwift(source, path: "A.swift")
         #expect(findings.map(\.line) == [4])
     }
+
+    @Test func ignoresBlockComments() {
+        let source = """
+        /* UIScreen.main on one line */
+        /*
+         UIScreen.main
+         /* nested: userInterfaceIdiom */
+         still a comment: UIScreen.main
+        */
+        let w = UIScreen.main.bounds
+        """
+        #expect(DuoLint.lintSwift(source, path: "A.swift").map(\.line) == [7])
+    }
+
+    @Test func ignoresMultilineAndRawStrings() {
+        let source = #"""
+        let help = """
+            Do not use UIScreen.main.
+            A "quoted" word does not end it.
+            """
+        let raw = #"UIScreen.main "quoted" \(UIScreen.main)"#
+        let w = UIScreen.main.bounds
+        """#
+        #expect(DuoLint.lintSwift(source, path: "A.swift").map(\.line) == [6])
+    }
+
+    @Test func readsCodeInsideInterpolation() {
+        let source = #"""
+        Text("scale \(UIScreen.main.scale)")
+        Text("\(names["UIScreen.main"]) and \(count)")
+        """#
+        let findings = DuoLint.lintSwift(source, path: "A.swift")
+        #expect(findings.map(\.rule) == [.mainScreen])
+        #expect(findings.map(\.line) == [1])
+    }
+
+    @Test func flagsFixedWidthSplitAcrossLines() {
+        let source = """
+        Text("a")
+            .frame(
+                width: 320,
+                height: 200
+            )
+            .frame( /* card */ width: 340)
+            .frame(
+                maxWidth: 600
+            )
+        """
+        let findings = DuoLint.lintSwift(source, path: "A.swift")
+        #expect(findings.map(\.rule) == [.fixedWidth, .fixedWidth])
+        #expect(findings.map(\.line) == [2, 6])
+    }
+
+    @Test func unterminatedStringStopsAtTheEndOfItsLine() {
+        let source = """
+        let broken = "no closing quote
+        let w = UIScreen.main.bounds
+        """
+        #expect(DuoLint.lintSwift(source, path: "A.swift").map(\.line) == [2])
+    }
+
+    @Test func multilineRegexLiteralIsNotCode() {
+        let source = """
+        let pattern = #/
+            userInterfaceIdiom  # the thing we flag
+        /#
+        let short = #/interfaceOrientation/#
+        let w = UIScreen.main.bounds
+        """
+        #expect(DuoLint.lintSwift(source, path: "A.swift").map(\.line) == [5])
+    }
 }
 
 @Suite struct ConfigRuleTests {

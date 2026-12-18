@@ -155,6 +155,8 @@ duo-lint: 1 error(s), 1 warning(s)
 | `portrait-only` | warning | Portrait-only orientations in Info.plist, project.yml, or build settings |
 | `requires-full-screen` | warning | `UIRequiresFullScreen` |
 
+duo-lint reads source text, not types. It skips comments and string literals, and it follows a `.frame(` call across lines. It does not follow a width held in a constant, and it flags any property named `interfaceOrientation`.
+
 It exits 1 on errors, so it can gate CI, and Xcode shows its output inline when run as a build phase.
 
 ## Demo
