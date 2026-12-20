@@ -64,13 +64,19 @@ public enum DuoLint {
                 .map { lineNumber(of: $0.range.lowerBound, in: code) }
         )
 
+        // A regex literal is built again every time it is evaluated, which
+        // costs far more than matching a line with it. So each one is made
+        // here, once per file, and not inside the loop.
+        let mainScreen = #/UIScreen\.main(?![A-Za-z0-9_])/#
+        let orientation = #/UIDevice\.current\.orientation(?![A-Za-z0-9_])|(?:^|[^A-Za-z0-9_])interfaceOrientation(?![A-Za-z0-9_])/#
+
         var findings: [Finding] = []
         for (index, line) in code.components(separatedBy: "\n").enumerated() {
             func flag(_ rule: Rule) { findings.append(Finding(path: path, line: index + 1, rule: rule)) }
 
-            if line.contains(#/UIScreen\.main(?![A-Za-z0-9_])/#) { flag(.mainScreen) }
+            if line.contains(mainScreen) { flag(.mainScreen) }
             if line.contains("userInterfaceIdiom") { flag(.idiomLayout) }
-            if line.contains(#/UIDevice\.current\.orientation(?![A-Za-z0-9_])|(?:^|[^A-Za-z0-9_])interfaceOrientation(?![A-Za-z0-9_])/#) { flag(.orientationLayout) }
+            if line.contains(orientation) { flag(.orientationLayout) }
             // Reported where `.frame(` opens, even if the width is on a later line.
             if fixedWidthLines.contains(index + 1) { flag(.fixedWidth) }
         }
@@ -84,6 +90,12 @@ public enum DuoLint {
     /// Info.plist, xcodegen project.yml, or project.pbxproj build settings.
     public static func lintConfig(_ text: String, path: String) -> [Finding] {
         let lines = text.components(separatedBy: "\n")
+        // Made once per file, for the same reason as in lintSwift.
+        let plistString = #/<string>(.*?)</string>/#
+        let yamlOrientations = #/UISupportedInterfaceOrientations:\s*(.*)/#
+        let yamlFullScreen = #/UIRequiresFullScreen:\s*(true|YES)/#
+        let settingOrientations = #/INFOPLIST_KEY_UISupportedInterfaceOrientations(?:_iPhone)?\s*=\s*"?([^";]*)"?;/#
+        let settingFullScreen = #/INFOPLIST_KEY_UIRequiresFullScreen\s*=\s*YES/#
         var findings: [Finding] = []
 
         for (index, line) in lines.enumerated() {
@@ -95,7 +107,7 @@ public enum DuoLint {
             if trimmed == "<key>UISupportedInterfaceOrientations</key>" {
                 let values = following
                     .prefix { !$0.contains("</array>") }
-                    .compactMap { $0.firstMatch(of: #/<string>(.*?)</string>/#).map { String($0.1) } }
+                    .compactMap { $0.firstMatch(of: plistString).map { String($0.1) } }
                 if isPortraitOnly(values) { flag(.portraitOnly) }
             }
             if trimmed == "<key>UIRequiresFullScreen</key>",
@@ -104,7 +116,7 @@ public enum DuoLint {
             }
 
             // project.yml
-            if let match = trimmed.wholeMatch(of: #/UISupportedInterfaceOrientations:\s*(.*)/#) {
+            if let match = trimmed.wholeMatch(of: yamlOrientations) {
                 let inline = String(match.1).trimmingCharacters(in: CharacterSet(charactersIn: "[] "))
                 let values = inline.isEmpty
                     ? following
@@ -113,13 +125,13 @@ public enum DuoLint {
                     : inline.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }
                 if isPortraitOnly(values) { flag(.portraitOnly) }
             }
-            if trimmed.wholeMatch(of: #/UIRequiresFullScreen:\s*(true|YES)/#) != nil { flag(.requiresFullScreen) }
+            if trimmed.wholeMatch(of: yamlFullScreen) != nil { flag(.requiresFullScreen) }
 
             // project.pbxproj
-            if let match = trimmed.firstMatch(of: #/INFOPLIST_KEY_UISupportedInterfaceOrientations(?:_iPhone)?\s*=\s*"?([^";]*)"?;/#) {
+            if let match = trimmed.firstMatch(of: settingOrientations) {
                 if isPortraitOnly(match.1.split(separator: " ").map(String.init)) { flag(.portraitOnly) }
             }
-            if trimmed.contains(#/INFOPLIST_KEY_UIRequiresFullScreen\s*=\s*YES/#) { flag(.requiresFullScreen) }
+            if trimmed.contains(settingFullScreen) { flag(.requiresFullScreen) }
         }
         return findings
     }

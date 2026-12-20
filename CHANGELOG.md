@@ -11,6 +11,7 @@ All notable changes to DuoKit are recorded here. The format follows [Keep a Chan
 ### Fixed
 
 - **duo-lint reads whole files.** A block comment or a multi-line string that mentions `UIScreen.main` is no longer reported as an error. A `.frame(width:)` whose arguments are split across lines is now caught, and code inside a string interpolation is checked.
+- **duo-lint is fast on large projects.** Each rule's pattern is now built once per file and not once per line. A 2,900 line `project.pbxproj` went from about 5 seconds to under a tenth of one, and a tree that did not finish in ten minutes now takes about half a minute.
 
 ## [0.2.0] - 2026-12-03
 
