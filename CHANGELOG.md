@@ -8,6 +8,10 @@ All notable changes to DuoKit are recorded here. The format follows [Keep a Chan
 
 - **Demo posture log.** Launching the demo with `-duoLog YES` writes every posture, hinge and size change to `Documents/duo-log.txt`, so a fold on the iPhone Duo simulator can be checked from outside it.
 
+### Fixed
+
+- **duo-lint reads whole files.** A block comment or a multi-line string that mentions `UIScreen.main` is no longer reported as an error. A `.frame(width:)` whose arguments are split across lines is now caught, and code inside a string interpolation is checked.
+
 ## [0.2.0] - 2026-12-03
 
 You now decide what each display shows and how panes are arranged in every posture, and you can see all of it in Xcode's preview canvas.
